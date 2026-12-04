@@ -573,7 +573,6 @@ You are free to use, study, share, and modify the software. If you distribute mo
 
 The full license text is in [`LICENSE`](LICENSE). The canonical version is available at <https://www.gnu.org/licenses/gpl-3.0.html>.
 
-> If you prefer to allow use under future GPL versions, change the identifier to `GPL-3.0-or-later` and use the standard "or any later version" notice.
 
 ---
 
