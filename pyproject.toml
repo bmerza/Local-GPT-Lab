@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-gpt-lab"
+version = "0.1.0"
+description = "A small decoder-only GPT / SLM trainer from scratch with a local web console"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-only" }
+authors = [{ name = "Local GPT Lab contributors" }]
+keywords = ["gpt", "transformer", "language-model", "pytorch", "mps", "from-scratch"]
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.1",
+    "numpy>=1.24",
+    "requests>=2.31",
+    "tensorboard>=2.14",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+gpt-project = "gpt_project.cli:main"
+
+[tool.setuptools]
+packages = ["gpt_project"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

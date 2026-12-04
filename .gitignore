@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Generated data and artifacts
+data/raw/*
+data/processed/*
+artifacts/
+runs/
+
+# Keep the directory structure if users add placeholders
+!data/raw/.gitkeep
+!data/processed/.gitkeep

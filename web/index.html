@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c14">
+  <title>Local GPT Lab</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">G</div><div><strong>Local GPT Lab</strong><small>training console</small></div></div>
+      <nav aria-label="Navigare principală">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#data"><span class="nav-icon">▤</span> Date & tokenizer</a>
+        <a class="nav-link" href="#training"><span class="nav-icon">⌁</span> Antrenare</a>
+        <a class="nav-link" href="#evaluation"><span class="nav-icon">✓</span> Teste & evaluare</a>
+        <a class="nav-link" href="#playground"><span class="nav-icon">▷</span> Playground</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="local-badge"><span class="pulse"></span> Local · datele rămân pe acest Mac</div><small>GPT from scratch<br>Workspace edition</small></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div class="breadcrumbs">Workspace <span>/</span> <strong>GPT Lab</strong></div><div class="topbar-right"><span class="system-pill"><span class="dot" id="device-dot"></span><span id="device-label">Verific mediu…</span></span><button class="icon-button" id="refresh-status" aria-label="Reîncarcă starea mediului" title="Reîncarcă starea">↻</button></div></header>
+
+      <section id="overview" class="page-heading"><div><div class="eyebrow">EXPERIMENT WORKSPACE <span id="clock-label"></span></div><h1>Model training <span>console</span></h1><p>Configurează datele, rulează testele și experimentează cu modelul local.</p></div><div class="heading-actions"><button class="button button-secondary" data-action="test">Rulează testele</button><a class="button button-primary" href="#training">Configurează training <span>→</span></a></div></section>
+
+      <section class="metric-grid" aria-label="Sumar proiect">
+        <article class="metric-card"><div class="metric-top"><span>PARAMETERS</span><span class="metric-icon">◈</span></div><strong id="metric-params">—</strong><small>GPT-50M · from scratch</small></article>
+        <article class="metric-card"><div class="metric-top"><span>TRAINING STEP</span><span class="metric-icon">↗</span></div><strong id="metric-step">—</strong><small id="metric-checkpoint">Checkpoint selectat</small></article>
+        <article class="metric-card"><div class="metric-top"><span>DATASET TOKENS</span><span class="metric-icon">▤</span></div><strong id="metric-tokens">—</strong><small>train + validation split</small></article>
+        <article class="metric-card"><div class="metric-top"><span>LAST TEST RUN</span><span class="metric-icon">✓</span></div><strong id="metric-tests">Neexecutat</strong><small id="metric-tests-note">Rulează suita automată</small></article>
+      </section>
+
+      <section class="two-col" id="data">
+        <article class="panel data-panel">
+          <div class="panel-heading"><div><div class="eyebrow">01 / INPUT PIPELINE</div><h2>Date & tokenizer</h2></div><span class="status-tag neutral" id="data-status">NECONFIGURAT</span></div>
+          <p class="panel-description">Alege un fișier text/JSONL din workspace. Split-ul se face pe documente înainte de tokenizare.</p>
+          <label class="field-label" for="input-path">Fișier sursă</label>
+          <div class="input-with-button"><input id="input-path" value="data/raw/wiki.jsonl" autocomplete="off"><button class="button button-secondary compact" id="browse-input">Alege fișier</button></div>
+          <div class="field-row"><div class="field"><label for="validation-fraction">Validation fraction</label><div class="input-suffix"><input type="number" id="validation-fraction" min="0.05" max="0.5" step="0.05" value="0.2"><span>×</span></div><small>0.2 = 20% din documente</small></div><div class="field"><label for="data-seed">Random seed</label><input type="number" id="data-seed" value="1337"></div></div>
+          <div class="path-row"><span class="path-label">Output directory</span><code>data/processed</code><span class="path-lock">FIXED</span></div>
+          <div class="panel-actions"><button class="button button-primary" id="prepare-data">Pregătește datasetul <span>→</span></button><button class="text-button" id="refresh-files">Reîmprospătează fișiere</button></div>
+          <div class="dataset-summary" id="dataset-summary"><span class="tiny-dot"></span><span>Încarc manifestul datasetului…</span></div>
+        </article>
+
+        <article class="panel architecture-panel">
+          <div class="panel-heading"><div><div class="eyebrow">MODEL BLUEPRINT</div><h2>Decoder-only GPT</h2></div><span class="status-tag success">FROM SCRATCH</span></div>
+          <div class="architecture-flow"><div class="arch-token">Token + position<br><small>embeddings</small></div><span>↓</span><div class="arch-block"><span>× N blocks</span><div class="arch-row">LayerNorm <i>→</i> Causal attention <i>→</i> Residual</div><div class="arch-row">LayerNorm <i>→</i> MLP · GELU <i>→</i> Residual</div></div><span>↓</span><div class="arch-token output">LayerNorm → logits</div></div>
+          <div class="architecture-footer"><span>Tokenizer <strong>UTF-8 byte · 256 tokens</strong></span><span>Pretrained assets <strong class="green-text">none</strong></span></div>
+        </article>
+      </section>
+
+      <section class="panel training-panel" id="training">
+        <div class="panel-heading"><div><div class="eyebrow">02 / OPTIMIZATION RUN</div><h2>Training configuration</h2></div><span class="status-tag neutral" id="train-status">IDLE</span></div>
+        <div class="training-grid">
+          <div class="config-fields">
+            <div class="field-row"><div class="field"><label for="model-size">Model preset</label><select id="model-size"><option value="tiny">Tiny · ~0.14M params</option><option value="small" selected>Small · ~0.8M params</option><option value="gpt50m">GPT-50M · 50.8M params</option></select></div><div class="field"><label for="device">Compute device</label><select id="device"><option value="auto">Auto detect</option><option value="mps" selected>Apple MPS</option><option value="cpu">CPU</option><option value="cuda">CUDA</option></select></div></div>
+            <div class="field-row"><div class="field"><label for="steps">Training steps</label><input type="number" id="steps" min="1" value="1000"></div><div class="field"><label for="batch-size">Batch size</label><input type="number" id="batch-size" min="1" value="1"></div></div>
+            <div class="field-row"><div class="field"><label for="learning-rate">Learning rate</label><input type="number" id="learning-rate" step="0.00001" value="0.0001"></div><div class="field"><label for="eval-interval">Eval interval</label><input type="number" id="eval-interval" min="1" value="100"></div></div>
+            <div class="field-row"><div class="field"><label for="eval-batches">Eval batches</label><input type="number" id="eval-batches" min="1" value="2"></div><div class="field"><label for="train-seed">Random seed</label><input type="number" id="train-seed" value="1337"></div></div>
+            <label class="field-label" for="run-output">Checkpoint directory</label><input id="run-output" value="artifacts/web-run">
+            <label class="field-label" for="resume-checkpoint">Resume from checkpoint <span class="optional">optional</span></label><div class="input-with-button"><input id="resume-checkpoint" placeholder="e.g. artifacts/web-run/latest.pt"><button class="button button-secondary compact" id="browse-checkpoint">Alege checkpoint</button></div>
+          </div>
+          <div class="run-console"><div class="console-header"><span><span class="console-dot"></span> RUN OUTPUT</span><span id="run-clock">—</span></div><div class="run-stats"><div><small>TRAIN LOSS</small><strong id="console-train-loss">—</strong></div><div><small>VALIDATION LOSS</small><strong id="console-val-loss">—</strong></div><div><small>DEVICE / STEP</small><strong id="console-device">—</strong></div></div><div class="run-stats runtime-stats"><div><small>STEP TIME</small><strong id="console-step-time">—</strong></div><div><small>ELAPSED</small><strong id="console-elapsed">—</strong></div><div><small>ETA</small><strong id="console-eta">—</strong></div></div><div class="console-progress"><div class="progress-label"><span id="progress-label">Ready to launch</span><span id="progress-percent">0%</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div><pre class="console-output" id="train-output" aria-live="polite">No training run yet. Configure your experiment and launch training.</pre><div class="console-actions"><button class="button button-primary" id="start-training">Start training <span>→</span></button><button class="button button-secondary" id="resume-training">Resume checkpoint</button></div></div>
+        </div>
+      </section>
+
+      <section class="two-col lower-grid" id="evaluation">
+        <article class="panel test-panel"><div class="panel-heading"><div><div class="eyebrow">03 / QUALITY GATES</div><h2>Tests & evaluation</h2></div><button class="button button-secondary compact" id="run-tests">Run all tests</button></div><p class="panel-description">Execută testele automate pentru arhitectură, causal mask, overfit, date și checkpoint.</p><div class="test-list"><div class="test-item"><span class="test-indicator" id="test-model-icon">○</span><div><strong>Model & causal attention</strong><small>Forward pass · mask · tiny overfit</small></div><span class="test-result" id="test-model-result">WAITING</span></div><div class="test-item"><span class="test-indicator" id="test-data-icon">○</span><div><strong>Data pipeline & tokenizer</strong><small>UTF-8 · preprocessing · split · loader</small></div><span class="test-result" id="test-data-result">WAITING</span></div><div class="test-item"><span class="test-indicator" id="test-checkpoint-icon">○</span><div><strong>Checkpoint & resume</strong><small>Save/load · optimizer state · train resume</small></div><span class="test-result" id="test-checkpoint-result">WAITING</span></div></div><div class="validation-box"><div><div class="eyebrow">CHECKPOINT VALIDATION</div><strong id="validation-summary">Niciun run de validare</strong></div><button class="button button-secondary compact" id="run-validation">Evaluează checkpoint</button></div><pre class="mini-output hidden" id="test-output"></pre></article>
+        <article class="panel playground-panel" id="playground"><div class="panel-heading"><div><div class="eyebrow">04 / INFERENCE</div><h2>Generation playground</h2></div><span class="status-tag neutral">LOCAL INFERENCE</span></div><label class="field-label" for="generation-checkpoint">Checkpoint model</label><div class="input-with-button"><input id="generation-checkpoint" value="artifacts/gpt50m-smoke/latest.pt"><button class="button button-secondary compact" id="browse-generation">Alege fișier</button></div><label class="field-label" for="prompt">Prompt</label><textarea id="prompt" rows="3" placeholder="Scrie începutul textului…">Machine learning is</textarea><div class="field-row generation-settings"><div class="field"><label for="tokens">Max new tokens</label><input id="tokens" type="number" value="80" min="1"></div><div class="field"><label for="temperature">Temperature</label><input id="temperature" type="number" value="0.8" step="0.1" min="0.1" max="2"></div><div class="field"><label for="top-k">Top-k</label><input id="top-k" type="number" value="40" min="1" max="256"></div></div><button class="button button-primary generate-button" id="generate">Generate text <span>→</span></button><div class="generation-result"><div class="result-header"><span>MODEL OUTPUT</span><button class="text-button" id="copy-output">Copiază</button></div><pre id="generation-output">Rezultatul generat apare aici.</pre></div></article>
+      </section>
+      <footer class="footer"><span>Local GPT Lab <span class="muted">· correctness first, performance second</span></span><span>HTTP loopback only · <code>127.0.0.1</code></span></footer>
+    </main>
+  </div>
+
+  <dialog id="file-dialog" class="file-dialog"><div class="dialog-header"><div><div class="eyebrow">WORKSPACE FILE PICKER</div><h2>Select a file</h2></div><button class="icon-button" id="close-dialog" aria-label="Închide">×</button></div><div class="dialog-breadcrumb" id="file-breadcrumb"></div><div class="file-list" id="file-list"></div><div class="dialog-footer"><span>Selectează doar fișiere din workspace.</span><button class="button button-secondary compact" id="cancel-dialog">Cancel</button></div></dialog>
+  <div class="toast-region" id="toasts" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
